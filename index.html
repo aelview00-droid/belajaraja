@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ada yang Pengen Aku Bilang...</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ffd1dc 0%, #ffb6c1 50%, #ffc0cb 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: white;
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,182,193,0.1) 0%, transparent 70%);
+            animation: pulse 3s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        h1 {
+            color: #ff69b4;
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(255,105,180,0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        h2 {
+            color: #ff1493;
+            margin-bottom: 15px;
+            font-size: 1.8em;
+            position: relative;
+            z-index: 1;
+        }
+
+        p {
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+            position: relative;
+            z-index: 1;
+        }
+
+        button {
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            cursor: pointer;
+            display: block;
+            margin: 20px auto;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255,20,147,0.3);
+            font-weight: bold;
+            position: relative;
+            z-index: 10;
+        }
+
+        button:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(255,20,147,0.4);
+        }
+
+        button:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #ffb6c1, #ffc0cb);
+            color: #ff1493;
+        }
+
+        .hearts {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            animation: float 4s ease-in infinite;
+            opacity: 0;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .memory-gallery {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .memory-item {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #ffd1dc, #ffb6c1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .memory-item:hover {
+            transform: scale(1.05);
+        }
+
+        .memory-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .memory-placeholder {
+            font-size: 3em;
+            filter: grayscale(0.3);
+        }
+
+        .memory-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.7));
+            color: white;
+            padding: 10px;
+            font-size: 0.9em;
+            text-align: center;
+        }
+
+        .quiz-option {
+            background: white;
+            border: 3px solid #ffb6c1;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-size: 1.1em;
+            position: relative;
+            z-index: 10;
+        }
+
+        .quiz-option:hover {
+            background: #fff0f5;
+            transform: translateX(10px);
+            border-color: #ff69b4;
+        }
+
+        .quiz-option.correct {
+            background: #90ee90;
+            border-color: #32cd32;
+            animation: bounce 0.5s ease;
+        }
+
+        .quiz-option.wrong {
+            background: #ffcccb;
+            border-color: #ff6b6b;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .game-container {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .balloon-game {
+            position: relative;
+            height: 400px;
+            background: linear-gradient(to bottom, #87ceeb, #ffd1dc);
+            border-radius: 20px;
+            overflow: hidden;
+            cursor: crosshair;
+        }
+
+        .balloon {
+            position: absolute;
+            font-size: 40px;
+            cursor: pointer;
+            animation: floatUp 5s linear infinite;
+            transition: transform 0.1s ease;
+        }
+
+        .balloon:hover {
+            transform: scale(1.2);
+        }
+
+        @keyframes floatUp {
+            from {
+                bottom: -60px;
+            }
+            to {
+                bottom: 100%;
+            }
+        }
+
+        .score {
+            font-size: 1.5em;
+            color: #ff1493;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #ffd1dc;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff69b4, #ff1493);
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .emoji-rain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .falling-emoji {
+            position: absolute;
+            font-size: 30px;
+            animation: fall 3s linear;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+
+        .puzzle-piece {
+            display: inline-block;
+            padding: 10px 20px;
+            margin: 5px;
+            background: #fff;
+            border: 2px solid #ffb6c1;
+            border-radius: 10px;
+            cursor: move;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 10;
+        }
+
+        .puzzle-piece:hover {
+            background: #fff0f5;
+            transform: scale(1.05);
+        }
+
+        .puzzle-piece.placed {
+            background: #90ee90;
+            cursor: default;
+        }
+
+        .drop-zone {
+            min-height: 60px;
+            border: 3px dashed #ffb6c1;
+            border-radius: 15px;
+            padding: 15px;
+            margin: 10px 0;
+            background: #fff0f5;
+            position: relative;
+            z-index: 10;
+        }
+
+        .confession-final {
+            font-size: 1.3em;
+            color: #ff1493;
+            text-align: center;
+            line-height: 2;
+            padding: 30px;
+            background: linear-gradient(135deg, #fff0f5, #ffe4e1);
+            border-radius: 20px;
+            margin: 20px 0;
+        }
+
+        .sparkle {
+            display: inline-block;
+            animation: sparkle 1s ease-in-out infinite;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        .reaction-buttons {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            position: relative;
+            z-index: 10;
+        }
+
+        .reaction-btn {
+            font-size: 3em;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            background: none;
+            border: none;
+            padding: 10px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .reaction-btn:hover {
+            transform: scale(1.3) rotate(10deg);
+        }
+
+        .music-control {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(255,20,147,0.4);
+            z-index: 9999;
+            transition: all 0.3s ease;
+            animation: musicPulse 2s ease-in-out infinite;
+        }
+
+        .music-control:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 30px rgba(255,20,147,0.6);
+        }
+
+        .music-control.playing {
+            animation: musicPulse 1s ease-in-out infinite, rotate 3s linear infinite;
+        }
+
+        @keyframes musicPulse {
+            0%, 100% { box-shadow: 0 5px 20px rgba(255,20,147,0.4); }
+            50% { box-shadow: 0 5px 30px rgba(255,20,147,0.7); }
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .music-icon {
+            font-size: 28px;
+            color: white;
+            user-select: none;
+        }
+
+        .music-waves {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+        }
+
+        .music-waves::before,
+        .music-waves::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 100%;
+            height: 100%;
+            border: 2px solid rgba(255,255,255,0.4);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            animation: wave 2s ease-out infinite;
+        }
+
+        .music-waves::after {
+            animation-delay: 1s;
+        }
+
+        @keyframes wave {
+            0% {
+                width: 100%;
+                height: 100%;
+                opacity: 1;
+            }
+            100% {
+                width: 200%;
+                height: 200%;
+                opacity: 0;
+            }
+        }
+
+        .music-control.playing .music-waves::before,
+        .music-control.playing .music-waves::after {
+            animation: wave 1.5s ease-out infinite;
+        }
+
+        .love-note {
+            background: linear-gradient(135deg, #fff0f5, #ffe4e1);
+            border-radius: 20px;
+            padding: 40px 30px;
+            margin: 30px 0;
+            box-shadow: 0 10px 30px rgba(255,105,180,0.2);
+            border-left: 5px solid #ff69b4;
+        }
+
+        .love-note p {
+            font-size: 1.3em;
+            line-height: 2;
+            color: #ff1493;
+            text-align: center;
+            font-style: italic;
+            margin: 0;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 2em; }
+            h2 { font-size: 1.5em; }
+            p { font-size: 1em; }
+            .card { padding: 20px; }
+            
+            .music-control {
+                width: 50px;
+                height: 50px;
+                bottom: 20px;
+                right: 20px;
+            }
+            .music-icon {
+                font-size: 24px;
+            }
+
+            .love-note {
+                padding: 30px 20px;
+            }
+
+            .love-note p {
+                font-size: 1.1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hearts" id="hearts"></div>
+    
+    <!-- Music Control Button -->
+    <div class="music-control" id="musicControl" onclick="toggleMusic()">
+        <div class="music-waves"></div>
+        <div class="music-icon">🎵</div>
+    </div>
+
+    <!-- Background Music -->
+    <audio id="bgMusic" loop>
+        <source src="audio/sombody.mp3" type="audio/mpeg">
+    </audio>
+    
+
+    <div class="container">
+        <!-- Page 1: Welcome -->
+        <div class="page active" id="page1">
+            <div class="card">
+                <h1>💝 Hai Maniss >-< !</h1>
+                <p>Ada sesuatu yang special yang pengen aku sampaikan ke kamu...</p>
+                <p>Tapi sebelum itu nyalain lagu di pojok kanan bawah yaaa,dan kmu harus mainin hasil karyaku ini dulu wkwkwk 😊</p>
+                <p>Siap? Let's go!</p>
+                <button onclick="nextPage(2)">Kuy mulai! 💕</button>
+            </div>
+        </div>
+
+        <!-- Page 2: Memory Gallery -->
+        <div class="page" id="page2">
+            <div class="card">
+                <h2>📸 Memory Lane</h2>
+                <p>Beberapa momen yang selalu aku inget tentang kita wkwowkowkwok...</p>
+                <div class="memory-gallery">
+                    <div class="memory-item">
+                        <div class="memory-placeholder">⛰️</div>
+                        <div class="memory-caption">Muncak wkwkwk</div>
+                    </div>
+                    <div class="memory-item">
+                        <div class="memory-placeholder">😂</div>
+                        <div class="memory-caption">Ketawa bareng sampe sakit perut</div>
+                    </div>
+                    <div class="memory-item">
+                        <div class="memory-placeholder">🫣</div>
+                        <div class="memory-caption">saling ngambek ngambekan wkwwwokwokowk</div>
+                    </div>
+                    <div class="memory-item">
+                        <div class="memory-placeholder">🤒</div>
+                        <div class="memory-caption">pas aku sakit:( </div>
+                    </div>
+                    <div class="memory-item">
+                        <div class="memory-placeholder">💭</div>
+                        <div class="memory-caption">Tiap kali mikirin dirimu</div>
+                    </div>
+                    <div class="memory-item">
+                        <div class="memory-placeholder">✨</div>
+                        <div class="memory-caption">Dan masih banyak lagi...</div>
+                    </div>
+                </div>
+                <p>Semua momen itu special buat aku 💕</p>
+                <button onclick="nextPage(3)">Kuy lanjut! 🎯</button>
+            </div>
+        </div>
+
+        <!-- Page 3: Mini Quiz -->
+        <div class="page" id="page3">
+            <div class="card">
+                <h2>🎮 Quiz Time!</h2>
+                <p id="quiz-question">Menurutmu, kenapa aku bikin website ini?</p>
+                <div id="quiz-options">
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">Lagi belajar coding</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">Lagi gabut aja</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, true)">Ada yang mau aku confess 💕wkwkwk</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">Mau pamer skill</div>
+                </div>
+                <button id="quiz-next" style="display:none; z-index: 10; position: relative;" onclick="nextPage(4)">Kamu Bener! Lanjut! 🎉</button>
+            </div>
+        </div>
+
+        <!-- Page 4: Balloon Game -->
+        <div class="page" id="page4">
+            <div class="card">
+                <h2>🎈 Pencetin bunga/balon!</h2>
+                <p>Pecahin minimal 5 bunga/balon buat unlock page selanjutnya!</p>
+                <div class="score">Score: <span id="balloon-score">0</span>/5</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="balloon-progress" style="width: 0%"></div>
+                </div>
+                <div class="balloon-game" id="balloon-game"></div>
+                <button id="balloon-next" style="display:none;" onclick="nextPage(5)">Lanjut! 🎊</button>
+            </div>
+        </div>
+
+        <!-- Page 5: Word Puzzle -->
+        <div class="page" id="page5">
+            <div class="card">
+                <h2>🧩 Susun Kata!</h2>
+                <p>Susun kata-kata ini jadi kalimat yang benar, janagn salah nnti aku ngambek:/:</p>
+                <div id="puzzle-pieces" style="margin: 20px 0; position: relative; z-index: 10;">
+                    <div class="puzzle-piece" draggable="true" ondragstart="drag(event)" id="p1">kamu</div>
+                    <div class="puzzle-piece" draggable="true" ondragstart="drag(event)" id="p2">suka</div>
+                    <div class="puzzle-piece" draggable="true" ondragstart="drag(event)" id="p3">Aku</div>
+                    <div class="puzzle-piece" draggable="true" ondragstart="drag(event)" id="p4">sama</div>
+                </div>
+                <div class="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)" id="drop-zone">
+                    <p style="color: #999;">Tarik kata-kata nya di sini...</p>
+                </div>
+                <button id="puzzle-check" onclick="checkPuzzle()" style="position: relative; z-index: 10;">Cek Jawaban! 🔍</button>
+                <button id="puzzle-next" style="display:none; position: relative; z-index: 10;" onclick="nextPage(6)">Bener Banget! Lanjut! 💖</button>
+            </div>
+        </div>
+
+        <!-- Page 6: Personal Message -->
+        <div class="page" id="page6">
+            <div class="card">
+                <h2>💌 Dear You...</h2>
+                <p>Tau ga? Dari pertama kali kenal dirimu, ada yang beda di hari-hariku.</p>
+                <p>Kamu tuh kayak ada aura tersendiri yang bikin hari-hari aku lebih cerah ☀️</p>
+                <p>Setiap ngobrol sama kamu, rasanya waktu cepet banget berlalu...</p>
+                <p>Ketawa bareng kamu itu bikin aku seneng bangett  😊</p>
+                <p>dan kita mulai terbuka perlahan lahan wkwkwk, tau dulu aku kepo bngt sama mu soalnya mu tertutup orang nya </p>
+                <p>Dan... aku ga bisa bohong lagi sama perasaan aku sendiri hahahah, terlihat aneh tapi ya ga bisa di salahkan kalau soal perasaan wkwkwk.</p>
+                <button onclick="nextPage(7)">Lanjut Baca... 💕</button>
+            </div>
+        </div>
+
+        <!-- Page 7: The Confession -->
+        <div class="page" id="page7">
+            <div class="card">
+                <h1>💖</h1>
+                <div class="confession-final">
+                    <span class="sparkle">✨</span> Aku tertarik sama mu (maloee) <span class="sparkle">✨</span>
+                    <br>
+                    <span class="sparkle">💕</span> Beneran Tertarikkk :D <span class="sparkle">💕</span>
+                    <br>
+                    <span class="sparkle">🌸</span> Mau jadi yang spesial buat mu 👉🏻👈🏻 hahahha<span class="sparkle">🌸</span>
+                </div>
+                <p>Aku tau ini mungkin tiba-tiba, tapi aku gamau nyesel ga ngomong ini ke dirimu, takut dirimu menjauh tau aku abis bilang gini wkwkwk, pada dasarnya aku malu buang ngucapin wkwk ga kayak orang biasanya , sorry aku ngucapin nya pake perantara gini wkwk,pada dasarnya aku tetap saja sok berani -_- ~el 1/1/2026 </p>
+                <p>Kamu ga harus jawab sekarang kok, santai aja. Yang penting kamu tau perasaan aku 💗, dan juga klo mu mau jawab segala nya tentang perasaan mu dan reaksi mu habis liat web ini mu bisa langsung call aja wkwkwk</p>
+                <button onclick="nextPage(8)">Gimana? lanjut? 🥺</button>
+            </div>
+        </div>
+
+        <!-- Page 8: Reaction Page -->
+        <div class="page" id="page8">
+            <div class="card">
+                <h2>💭 Boleh Tau Reaksi Kamu?</h2>
+                <p>Pilih emoji yang represent perasaan kamu:</p>
+                <div class="reaction-buttons">
+                    <button class="reaction-btn" onclick="setReaction('happy')">😊</button>
+                    <button class="reaction-btn" onclick="setReaction('love')">😍</button>
+                    <button class="reaction-btn" onclick="setReaction('surprised')">😮</button>
+                    <button class="reaction-btn" onclick="setReaction('thinking')">🤔</button>
+                </div>
+                <button onclick="nextPage(9)" style="position: relative; z-index: 10; margin-top: 30px;">Lanjut 💌</button>
+            </div>
+        </div>
+
+        <!-- Page 9: Final Page -->
+        <div class="page" id="page9">
+            <div class="card">
+                <h1>💝 Makasi yaaa >-< </h1>
+                <p>Makasih udah nyempetin baca sampai akhir 🥰</p>
+                <p>Apapun jawaban kamu nanti, aku tetap respect.</p>
+                <p>Yang penting kita masih bisa tetep friends dan tetep ngobrol kayak biasa!</p>
+                <p>Tapi... kalo kamu mau kasih aku kesempatan, remain mine until the norms separate us 💕(aku harap mu tau artinya wkwk) </p>
+                <div style="text-align: center; margin-top: 30px;">
+                    <p style="font-size: 3em;">🌹🌷💐🍄🌻🫧</p>
+                </div>
+                <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                    <button onclick="createEmojiRain()">spam tekan nnti ada sesuatu:D! 🎉</button>
+                    <button onclick="nextPage(10)" class="btn-secondary">Baca Note Manis 💌</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page 10: Love Note -->
+        <div class="page" id="page10">
+            <div class="card">
+                <h2>💌 A Note For You</h2>
+                <div class="love-note">
+                    <p>
+                        "Di antara jutaan orang di dunia ini, aku bersyukur bisa kenal sama dirimu. 
+                        <br><br>
+                        Kamu itu kayak secangkir coklat hangat di hari hujan, bikin nyaman dan ga pengen berakhir.
+                        <br><br>
+                        Mungkin kita ga sempurna, tapi tetap bahagia untuk kedepan nya .
+                        <br><br>
+                        Dan aku pengen terus ada buat dirimu, dalam suka maupun duka.
+                        <br><br>
+                        Because you make my ordinary days feel extraordinary. 💕"
+                    </p>
+                </div>
+                <div style="text-align: center; margin-top: 30px;">
+                    <p style="font-size: 2.5em; margin: 20px 0;">🌹✨💝✨🌹</p>
+                    <p style="color: #666; font-size: 0.9em; font-style: italic;">- Dari hati yang tulus</p>
+                </div>
+                <button onclick="nextPage(9)" class="btn-secondary">Kembali 🔙</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        let balloonScore = 0;
+        const correctOrder = ['p3', 'p2', 'p4', 'p1']; // Aku suka sama kamu
+        let puzzleOrder = [];
+        let isMusicPlaying = false;
+        const bgMusic = document.getElementById('bgMusic');
+        const musicControl = document.getElementById('musicControl');
+
+        // Music Control
+        function toggleMusic() {
+            if (isMusicPlaying) {
+                bgMusic.pause();
+                musicControl.classList.remove('playing');
+                musicControl.querySelector('.music-icon').textContent = '🎵';
+            } else {
+                bgMusic.play().catch(e => {
+                    console.log('Autoplay prevented:', e);
+                });
+                musicControl.classList.add('playing');
+                musicControl.querySelector('.music-icon').textContent = '🎶';
+            }
+            isMusicPlaying = !isMusicPlaying;
+        }
+
+        // Auto play music on first interaction
+        document.addEventListener('click', function autoPlay() {
+            if (!isMusicPlaying) {
+                bgMusic.play().then(() => {
+                    isMusicPlaying = true;
+                    musicControl.classList.add('playing');
+                    musicControl.querySelector('.music-icon').textContent = '🎶';
+                }).catch(e => {
+                    console.log('Autoplay prevented:', e);
+                });
+            }
+            document.removeEventListener('click', autoPlay);
+        }, { once: true });
+
+        // Create floating hearts
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.innerHTML = '💖';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = (Math.random() * 2 + 3) + 's';
+            heart.style.fontSize = (Math.random() * 20 + 15) + 'px';
+            document.getElementById('hearts').appendChild(heart);
+            setTimeout(() => heart.remove(), 4000);
+        }
+
+        setInterval(createHeart, 500);
+
+        function nextPage(page) {
+            document.getElementById('page' + currentPage).classList.remove('active');
+            document.getElementById('page' + page).classList.add('active');
+            currentPage = page;
+            window.scrollTo(0, 0);
+            
+            if (page === 4) {
+                startBalloonGame();
+            }
+        }
+
+        // Quiz
+        function checkAnswer(element, correct) {
+            const options = document.querySelectorAll('.quiz-option');
+            options.forEach(opt => {
+                opt.style.pointerEvents = 'none';
+            });
+
+            if (correct) {
+                element.classList.add('correct');
+                setTimeout(() => {
+                    document.getElementById('quiz-next').style.display = 'block';
+                }, 500);
+            } else {
+                element.classList.add('wrong');
+            }
+        }
+
+        // Balloon Game
+        function startBalloonGame() {
+            const game = document.getElementById('balloon-game');
+            const balloons = ['🎈', '🎀', '💝', '🌸', '💕','🫧'];
+            
+            setInterval(() => {
+                if (balloonScore < 5) {
+                    const balloon = document.createElement('div');
+                    balloon.className = 'balloon';
+                    balloon.innerHTML = balloons[Math.floor(Math.random() * balloons.length)];
+                    balloon.style.left = Math.random() * (game.offsetWidth - 50) + 'px';
+                    balloon.onclick = function() {
+                        popBalloon(this);
+                    };
+                    game.appendChild(balloon);
+                    
+                    setTimeout(() => {
+                        if (balloon.parentNode) balloon.remove();
+                    }, 5000);
+                }
+            }, 1000);
+        }
+
+        function popBalloon(balloon) {
+            balloonScore++;
+            document.getElementById('balloon-score').textContent = balloonScore;
+            document.getElementById('balloon-progress').style.width = (balloonScore * 20) + '%';
+            balloon.remove();
+            
+            if (balloonScore >= 5) {
+                document.getElementById('balloon-next').style.display = 'block';
+                createEmojiRain();
+            }
+        }
+
+        // Drag and Drop Puzzle
+        function allowDrop(ev) {
+            ev.preventDefault();
+        }
+
+        function drag(ev) {
+            ev.dataTransfer.setData("text", ev.target.id);
+        }
+
+        function drop(ev) {
+            ev.preventDefault();
+            const data = ev.dataTransfer.getData("text");
+            const element = document.getElementById(data);
+            
+            if (!puzzleOrder.includes(data)) {
+                ev.target.appendChild(element);
+                element.classList.add('placed');
+                puzzleOrder.push(data);
+            }
+        }
+
+        function checkPuzzle() {
+            const isCorrect = JSON.stringify(puzzleOrder) === JSON.stringify(correctOrder);
+            
+            if (isCorrect) {
+                document.getElementById('puzzle-check').style.display = 'none';
+                document.getElementById('puzzle-next').style.display = 'block';
+                createEmojiRain();
+            } else {
+                alert('Hmm, belum tepat nih. Coba lagi ya! 💕');
+                // Reset puzzle
+                puzzleOrder = [];
+                const pieces = document.querySelectorAll('.puzzle-piece');
+                pieces.forEach(piece => {
+                    piece.classList.remove('placed');
+                    document.getElementById('puzzle-pieces').appendChild(piece);
+                });
+                document.getElementById('drop-zone').innerHTML = '<p style="color: #999;">Taruh kata-kata di sini...</p>';
+            }
+        }
+
+        // Emoji Rain
+        function createEmojiRain() {
+            const emojis = ['💖', '💕', '💗', '💓', '💝', '🌸', '✨', '🎀','🫧'];
+            const container = document.createElement('div');
+            container.className = 'emoji-rain';
+            document.body.appendChild(container);
+
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const emoji = document.createElement('div');
+                    emoji.className = 'falling-emoji';
+                    emoji.innerHTML = emojis[Math.floor(Math.random() * emojis.length)];
+                    emoji.style.left = Math.random() * 100 + 'vw';
+                    emoji.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    container.appendChild(emoji);
+                    
+                    setTimeout(() => emoji.remove(), 3000);
+                }, i * 100);
+            }
+
+            setTimeout(() => container.remove(), 4000);
+        }
+
+        // Reaction
+        function setReaction(type) {
+            const reactions = {
+                happy: '😊',
+                love: '😍',
+                surprised: '😮',
+                thinking: '🤔'
+            };
+            console.log('Reaction:', reactions[type]);
+        }
+    </script>
+</body>
+</html>
